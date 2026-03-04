@@ -3,8 +3,6 @@
 	Layer Cake component
  -->
 <script>
-	import { run } from 'svelte/legacy';
-
 	import { setContext, onMount } from 'svelte';
 	import { writable, derived as derived_store } from 'svelte/store';
 
@@ -183,40 +181,56 @@
 	 */
 	/** @type {ConfigState} */
 	const config = $state({});
-	run(() => {
+
+	(() => {
+		if (x) config.x = x;
+		if (y) config.y = y;
+		if (z) config.z = z;
+		if (r) config.r = r;
+		if (xDomain) config.xDomain = xDomain;
+		if (yDomain) config.yDomain = yDomain;
+		if (zDomain) config.zDomain = zDomain;
+		if (rDomain) config.rDomain = rDomain;
+		if (xRange) config.xRange = xRange;
+		if (yRange) config.yRange = yRange;
+		if (zRange) config.zRange = zRange;
+		if (rRange) config.rRange = rRange;
+	})();
+
+	$effect.pre(() => {
 		if (x) config.x = x;
 	});
-	run(() => {
+	$effect.pre(() => {
 		if (y) config.y = y;
 	});
-	run(() => {
+	$effect.pre(() => {
 		if (z) config.z = z;
 	});
-	run(() => {
+	$effect.pre(() => {
 		if (r) config.r = r;
 	});
-	run(() => {
+	$effect.pre(() => {
 		if (xDomain) config.xDomain = xDomain;
 	});
-	run(() => {
+	$effect.pre(() => {
 		if (yDomain) config.yDomain = yDomain;
 	});
-	run(() => {
+	$effect.pre(() => {
 		if (zDomain) config.zDomain = zDomain;
 	});
-	run(() => {
+	$effect.pre(() => {
 		if (rDomain) config.rDomain = rDomain;
 	});
-	run(() => {
+	$effect.pre(() => {
 		if (xRange) config.xRange = xRange;
 	});
-	run(() => {
+	$effect.pre(() => {
 		if (yRange) config.yRange = yRange;
 	});
-	run(() => {
+	$effect.pre(() => {
 		if (zRange) config.zRange = zRange;
 	});
-	run(() => {
+	$effect.pre(() => {
 		if (rRange) config.rRange = rRange;
 	});
 
@@ -280,112 +294,112 @@
 	const _config = writable(config);
 	const _custom = writable(custom);
 
-	run(() => {
+	$effect.pre(() => {
 		$_percentRange = percentRange;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_containerWidth = containerWidth;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_containerHeight = containerHeight;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_data = data;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_flatData = flatData || data;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_padding = padding;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_x = toAccessor(x);
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_y = toAccessor(y);
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_z = toAccessor(z);
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_r = toAccessor(r);
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_xDomain = xDomain;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_yDomain = yDomain;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_zDomain = zDomain;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_rDomain = rDomain;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_xNice = xNice;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_yNice = yNice;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_zNice = zNice;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_rNice = rNice;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_xReverse = xReverse;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_yReverse = yReverseValue;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_zReverse = zReverse;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_rReverse = rReverse;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_xPadding = xPadding;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_yPadding = yPadding;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_zPadding = zPadding;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_rPadding = rPadding;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_xRange = xRange;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_yRange = yRange;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_zRange = zRange;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_rRange = rRange;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_xScale = xScale;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_yScale = yScale;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_zScale = zScale;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_rScale = rScale;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_custom = custom;
 	});
-	run(() => {
+	$effect.pre(() => {
 		$_config = config;
 	});
 
@@ -666,7 +680,7 @@
 
 	setContext('LayerCake', context);
 
-	run(() => {
+	$effect.pre(() => {
 		if ($box_d && debug === true && (ssr === true || typeof window !== 'undefined')) {
 			// Call this as a debounce so that it doesn't get called multiple times as these vars get filled in
 			printDebug_debounced({
