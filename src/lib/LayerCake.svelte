@@ -31,6 +31,26 @@
 	 *
 	 */
 	/**
+	 * @typedef {string|number|Function|Array<string|number|Function>|undefined} AccessorInput
+	 * @typedef {[min: number|null, max: number|null]|Array<string|number>|Function|undefined} DomainInput
+	 * @typedef {[min: number, max: number]|Function|Array<string|number>|undefined} RangeInput
+	 * @typedef {[leftPixels: number, rightPixels: number]|undefined} ScalePaddingInput
+	 * @typedef {{
+	 * 	x?: AccessorInput,
+	 * 	y?: AccessorInput,
+	 * 	z?: AccessorInput,
+	 * 	r?: AccessorInput,
+	 * 	xDomain?: DomainInput,
+	 * 	yDomain?: DomainInput,
+	 * 	zDomain?: DomainInput,
+	 * 	rDomain?: DomainInput,
+	 * 	xRange?: RangeInput,
+	 * 	yRange?: RangeInput,
+	 * 	zRange?: RangeInput,
+	 * 	rRange?: RangeInput
+	 * }} ConfigState
+	 */
+	/**
 	 * @typedef {Object} Props
 	 * @property {boolean} [ssr]
 	 * @property {boolean} [pointerEvents]
@@ -41,31 +61,31 @@
 	 * @property {number} [containerWidth]
 	 * @property {number} [containerHeight]
 	 * @property {Element|undefined} [element]
-	 * @property {string|Function|number|Array<string|Function|number>|undefined} [x]
-	 * @property {string|Function|number|Array<string|Function|number>|undefined} [y]
-	 * @property {string|Function|number|Array<string|Function|number>|undefined} [z]
-	 * @property {string|Function|number|Array<string|Function|number>|undefined} [r]
+	 * @property {AccessorInput} [x]
+	 * @property {AccessorInput} [y]
+	 * @property {AccessorInput} [z]
+	 * @property {AccessorInput} [r]
 	 * @property {Array<Object>|Object} [data]
-	 * @property {[min: number|null, max: number|null]|Array<string|number>|Function|undefined} [xDomain]
-	 * @property {[min: number|null, max: number|null]|Array<string|number>|Function|undefined} [yDomain]
-	 * @property {[min: number|null, max: number|null]|Array<string|number>|Function|undefined} [zDomain]
-	 * @property {[min: number|null, max: number|null]|Array<string|number>|Function|undefined} [rDomain]
+	 * @property {DomainInput} [xDomain]
+	 * @property {DomainInput} [yDomain]
+	 * @property {DomainInput} [zDomain]
+	 * @property {DomainInput} [rDomain]
 	 * @property {boolean|number} [xNice]
 	 * @property {boolean|number} [yNice]
 	 * @property {boolean|number} [zNice]
 	 * @property {boolean} [rNice]
-	 * @property {[leftPixels: number, rightPixels: number]|undefined} [xPadding]
-	 * @property {[leftPixels: number, rightPixels: number]|undefined} [yPadding]
-	 * @property {[leftPixels: number, rightPixels: number]|undefined} [zPadding]
-	 * @property {[leftPixels: number, rightPixels: number]|undefined} [rPadding]
+	 * @property {ScalePaddingInput} [xPadding]
+	 * @property {ScalePaddingInput} [yPadding]
+	 * @property {ScalePaddingInput} [zPadding]
+	 * @property {ScalePaddingInput} [rPadding]
 	 * @property {Function} [xScale]
 	 * @property {Function} [yScale]
 	 * @property {Function} [zScale]
 	 * @property {Function} [rScale]
-	 * @property {[min: number, max: number]|Function|Array<string|number>|undefined} [xRange] Override the default x range of `[0, width]` by setting an array or function with argument `({ width, height} [xRange]
-	 * @property {[min: number, max: number]|Function|Array<string|number>|undefined} [xRange] Override the default y range of `[0, height]` by setting an array or function with argument `({ width, height} [yRange]
-	 * @property {[min: number, max: number]|Function|Array<string|number>|undefined} [zRange] Override the default z range of `[0, width]` by setting an array or function with argument `({ width, height} [zRange]
-	 * @property {[min: number, max: number]|Function|Array<string|number>|undefined} [rRange] Override the default r range of `[1, 25]` by setting an array or function with argument `({ width, height} [rRange]
+	 * @property {RangeInput} [xRange] Override the default x range of `[0, width]` by setting an array or function with argument `({ width, height }`.
+	 * @property {RangeInput} [yRange] Override the default y range of `[0, height]` by setting an array or function with argument `({ width, height }`.
+	 * @property {RangeInput} [zRange] Override the default z range of `[0, width]` by setting an array or function with argument `({ width, height }`.
+	 * @property {RangeInput} [rRange] Override the default r range of `[1, 25]` by setting an array or function with argument `({ width, height }`.
 	 * @property {boolean} [xReverse]
 	 * @property {boolean|undefined} [yReverse]
 	 * @property {boolean} [zReverse]
@@ -74,7 +94,7 @@
 	 * @property {boolean} [yDomainSort]
 	 * @property {boolean} [zDomainSort]
 	 * @property {boolean} [rDomainSort]
-	 * @property {{top?: Number, right?: Number, bottom?: Number, left?: Number}} [padding={} [padding]
+	 * @property {{top?: number, right?: number, bottom?: number, left?: number}} [padding]
 	 * @property {Array<Object|Array<any>>|undefined} [flatData]
 	 * @property {Object} [custom]
 	 * @property {boolean} [debug]
@@ -139,7 +159,7 @@
 	 */
 	let yReverseValue = $derived(
 		typeof yReverse === 'undefined'
-			? typeof yScale.bandwidth === 'function'
+			? typeof /** @type {{ bandwidth?: Function }} */ (yScale).bandwidth === 'function'
 				? false
 				: true
 			: yReverse
@@ -161,6 +181,7 @@
 	 * Add the active keys since those aren't on our settings object.
 	 * This is mostly an escape-hatch
 	 */
+	/** @type {ConfigState} */
 	const config = $state({});
 	run(() => {
 		if (x) config.x = x;
@@ -203,19 +224,26 @@
 	 * Make store versions of each parameter
 	 * Prefix these with `_` to keep things organized
 	 */
+	/** @param {AccessorInput} accessor */
+	const toAccessor = accessor => makeAccessor(/** @type {any} */ (accessor));
+
 	const _percentRange = writable(percentRange);
 	const _containerWidth = writable(containerWidth);
 	const _containerHeight = writable(containerHeight);
 	const _data = writable(data);
 	const _flatData = writable(flatData || data);
 	const _padding = writable(padding);
-	const _x = writable(makeAccessor(x));
-	const _y = writable(makeAccessor(y));
-	const _z = writable(makeAccessor(z));
-	const _r = writable(makeAccessor(r));
+	const _x = writable(toAccessor(x));
+	const _y = writable(toAccessor(y));
+	const _z = writable(toAccessor(z));
+	const _r = writable(toAccessor(r));
+	/** @type {import('svelte/store').Writable<DomainInput>} */
 	const _xDomain = writable(xDomain);
+	/** @type {import('svelte/store').Writable<DomainInput>} */
 	const _yDomain = writable(yDomain);
+	/** @type {import('svelte/store').Writable<DomainInput>} */
 	const _zDomain = writable(zDomain);
+	/** @type {import('svelte/store').Writable<DomainInput>} */
 	const _rDomain = writable(rDomain);
 	const _xNice = writable(xNice);
 	const _yNice = writable(yNice);
@@ -225,13 +253,21 @@
 	const _yReverse = writable(yReverseValue);
 	const _zReverse = writable(zReverse);
 	const _rReverse = writable(rReverse);
+	/** @type {import('svelte/store').Writable<ScalePaddingInput>} */
 	const _xPadding = writable(xPadding);
+	/** @type {import('svelte/store').Writable<ScalePaddingInput>} */
 	const _yPadding = writable(yPadding);
+	/** @type {import('svelte/store').Writable<ScalePaddingInput>} */
 	const _zPadding = writable(zPadding);
+	/** @type {import('svelte/store').Writable<ScalePaddingInput>} */
 	const _rPadding = writable(rPadding);
+	/** @type {import('svelte/store').Writable<RangeInput>} */
 	const _xRange = writable(xRange);
+	/** @type {import('svelte/store').Writable<RangeInput>} */
 	const _yRange = writable(yRange);
+	/** @type {import('svelte/store').Writable<RangeInput>} */
 	const _zRange = writable(zRange);
+	/** @type {import('svelte/store').Writable<RangeInput>} */
 	const _rRange = writable(rRange);
 	const _xScale = writable(xScale);
 	const _yScale = writable(yScale);
@@ -263,16 +299,16 @@
 		$_padding = padding;
 	});
 	run(() => {
-		$_x = makeAccessor(x);
+		$_x = toAccessor(x);
 	});
 	run(() => {
-		$_y = makeAccessor(y);
+		$_y = toAccessor(y);
 	});
 	run(() => {
-		$_z = makeAccessor(z);
+		$_z = toAccessor(z);
 	});
 	run(() => {
-		$_r = makeAccessor(r);
+		$_r = toAccessor(r);
 	});
 	run(() => {
 		$_xDomain = xDomain;
@@ -472,7 +508,12 @@
 			);
 
 			const getters = filterObject($activeGetters, extents);
-			const activeScales = Object.fromEntries(Object.keys(getters).map(k => [k, scaleLookup[k]]));
+			const activeScales = Object.fromEntries(
+				Object.keys(getters).map(k => {
+					const key = /** @type {'x'|'y'|'z'|'r'} */ (k);
+					return [key, scaleLookup[key]];
+				})
+			);
 
 			if (Object.keys(getters).length > 0) {
 				const calculatedExtents = calcScaleExtents($flatData, getters, activeScales);
