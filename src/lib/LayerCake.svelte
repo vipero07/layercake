@@ -236,68 +236,67 @@
 	});
 
 	/* --------------------------------------------
-	 * Make state versions of each parameter
+	 * Make local versions of each parameter
 	 * Prefix these with `_` to keep things organized
 	 */
 	/** @param {AccessorInput} accessor */
 	const toAccessor = accessor => makeAccessor(/** @type {any} */ (accessor));
 
-	let _percentRange = $state(percentRange);
+	let _percentRange = $derived(percentRange);
 	let _containerWidth = $state(containerWidth);
 	let _containerHeight = $state(containerHeight);
-	let _data = $state(data);
-	let _flatData = $state(flatData || data);
-	let _padding = $state(padding);
-	let _x = $state(toAccessor(x));
-	let _y = $state(toAccessor(y));
-	let _z = $state(toAccessor(z));
-	let _r = $state(toAccessor(r));
+	/** @type {Array<Object>|Object} */
+	let _data = $state(/** @type {Array<Object>} */ ([]));
+	/** @type {Array<Object|Array<any>>|Array<Object>|Object} */
+	let _flatData = $state(/** @type {Array<Object|Array<any>>} */ ([]));
+	let _padding = $state({});
+	let _x = $derived(toAccessor(x));
+	let _y = $derived(toAccessor(y));
+	let _z = $derived(toAccessor(z));
+	let _r = $derived(toAccessor(r));
 	/** @type {DomainInput} */
-	let _xDomain = $state(xDomain);
+	let _xDomain = $derived(xDomain);
 	/** @type {DomainInput} */
-	let _yDomain = $state(yDomain);
+	let _yDomain = $derived(yDomain);
 	/** @type {DomainInput} */
-	let _zDomain = $state(zDomain);
+	let _zDomain = $derived(zDomain);
 	/** @type {DomainInput} */
-	let _rDomain = $state(rDomain);
-	let _xNice = $state(xNice);
-	let _yNice = $state(yNice);
-	let _zNice = $state(zNice);
-	let _rNice = $state(rNice);
-	let _xReverse = $state(xReverse);
-	let _yReverse = $state(yReverseValue);
-	let _zReverse = $state(zReverse);
-	let _rReverse = $state(rReverse);
+	let _rDomain = $derived(rDomain);
+	let _xNice = $derived(xNice);
+	let _yNice = $derived(yNice);
+	let _zNice = $derived(zNice);
+	let _rNice = $derived(rNice);
+	let _xReverse = $derived(xReverse);
+	let _yReverse = $derived(yReverseValue);
+	let _zReverse = $derived(zReverse);
+	let _rReverse = $derived(rReverse);
 	/** @type {ScalePaddingInput} */
-	let _xPadding = $state(xPadding);
+	let _xPadding = $derived(xPadding);
 	/** @type {ScalePaddingInput} */
-	let _yPadding = $state(yPadding);
+	let _yPadding = $derived(yPadding);
 	/** @type {ScalePaddingInput} */
-	let _zPadding = $state(zPadding);
+	let _zPadding = $derived(zPadding);
 	/** @type {ScalePaddingInput} */
-	let _rPadding = $state(rPadding);
+	let _rPadding = $derived(rPadding);
 	/** @type {RangeInput} */
-	let _xRange = $state(xRange);
+	let _xRange = $derived(xRange);
 	/** @type {RangeInput} */
-	let _yRange = $state(yRange);
+	let _yRange = $derived(yRange);
 	/** @type {RangeInput} */
-	let _zRange = $state(zRange);
+	let _zRange = $derived(zRange);
 	/** @type {RangeInput} */
-	let _rRange = $state(rRange);
-	let _xScale = $state(xScale);
-	let _yScale = $state(yScale);
-	let _zScale = $state(zScale);
-	let _rScale = $state(rScale);
-	let _xDomainSort = $state(xDomainSort);
-	let _yDomainSort = $state(yDomainSort);
-	let _zDomainSort = $state(zDomainSort);
-	let _rDomainSort = $state(rDomainSort);
+	let _rRange = $derived(rRange);
+	let _xScale = $derived(xScale);
+	let _yScale = $derived(yScale);
+	let _zScale = $derived(zScale);
+	let _rScale = $derived(rScale);
+	let _xDomainSort = $derived(xDomainSort);
+	let _yDomainSort = $derived(yDomainSort);
+	let _zDomainSort = $derived(zDomainSort);
+	let _rDomainSort = $derived(rDomainSort);
 	let _config = $state(config);
-	let _custom = $state(custom);
+	let _custom = $state({});
 
-	$effect.pre(() => {
-		_percentRange = percentRange;
-	});
 	$effect.pre(() => {
 		_containerWidth = containerWidth;
 	});
@@ -312,90 +311,6 @@
 	});
 	$effect.pre(() => {
 		_padding = padding;
-	});
-	$effect.pre(() => {
-		_x = toAccessor(x);
-	});
-	$effect.pre(() => {
-		_y = toAccessor(y);
-	});
-	$effect.pre(() => {
-		_z = toAccessor(z);
-	});
-	$effect.pre(() => {
-		_r = toAccessor(r);
-	});
-	$effect.pre(() => {
-		_xDomain = xDomain;
-	});
-	$effect.pre(() => {
-		_yDomain = yDomain;
-	});
-	$effect.pre(() => {
-		_zDomain = zDomain;
-	});
-	$effect.pre(() => {
-		_rDomain = rDomain;
-	});
-	$effect.pre(() => {
-		_xNice = xNice;
-	});
-	$effect.pre(() => {
-		_yNice = yNice;
-	});
-	$effect.pre(() => {
-		_zNice = zNice;
-	});
-	$effect.pre(() => {
-		_rNice = rNice;
-	});
-	$effect.pre(() => {
-		_xReverse = xReverse;
-	});
-	$effect.pre(() => {
-		_yReverse = yReverseValue;
-	});
-	$effect.pre(() => {
-		_zReverse = zReverse;
-	});
-	$effect.pre(() => {
-		_rReverse = rReverse;
-	});
-	$effect.pre(() => {
-		_xPadding = xPadding;
-	});
-	$effect.pre(() => {
-		_yPadding = yPadding;
-	});
-	$effect.pre(() => {
-		_zPadding = zPadding;
-	});
-	$effect.pre(() => {
-		_rPadding = rPadding;
-	});
-	$effect.pre(() => {
-		_xRange = xRange;
-	});
-	$effect.pre(() => {
-		_yRange = yRange;
-	});
-	$effect.pre(() => {
-		_zRange = zRange;
-	});
-	$effect.pre(() => {
-		_rRange = rRange;
-	});
-	$effect.pre(() => {
-		_xScale = xScale;
-	});
-	$effect.pre(() => {
-		_yScale = yScale;
-	});
-	$effect.pre(() => {
-		_zScale = zScale;
-	});
-	$effect.pre(() => {
-		_rScale = rScale;
 	});
 	$effect.pre(() => {
 		_custom = custom;
