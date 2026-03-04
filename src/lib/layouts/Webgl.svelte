@@ -4,7 +4,8 @@
  -->
 <script>
 	import { getContext, onMount, setContext } from 'svelte';
-	import { writable } from 'svelte/store';
+	import { toStore } from 'svelte/store';
+	import { GL_CONTEXT_KEY, setWebGLRunesContext } from '../contexts.js';
 
 	/**
 	 * @typedef {Object} Props
@@ -41,9 +42,29 @@
 	/**
 	 * @type {{ gl: import('svelte/store').Writable<WebGLRenderingContext|null> }}
 	 */
-	const cntxt = {
-		gl: writable(null)
+	const legacyContext = {
+		gl: toStore(
+			() => context,
+			value => {
+				context = value;
+			}
+		)
 	};
+	setContext(GL_CONTEXT_KEY, legacyContext);
+
+	const runesContext = {};
+	Object.defineProperties(runesContext, {
+		gl: {
+			enumerable: true,
+			get() {
+				return context;
+			},
+			set(value) {
+				context = value;
+			}
+		}
+	});
+	setWebGLRunesContext(runesContext);
 
 	onMount(() => {
 		if (!element) return;
@@ -60,11 +81,6 @@
 			}
 		}
 	});
-
-	$effect(() => {
-		cntxt.gl.set(context);
-	});
-	setContext('gl', cntxt);
 </script>
 
 <canvas

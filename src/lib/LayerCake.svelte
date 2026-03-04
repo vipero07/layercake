@@ -3,8 +3,8 @@
 	Layer Cake component
  -->
 <script>
-	import { setContext, onMount } from 'svelte';
-	import { writable, derived as derived_store } from 'svelte/store';
+	import { onMount, setContext } from 'svelte';
+	import { toStore } from 'svelte/store';
 
 	import makeAccessor from './utils/makeAccessor.js';
 	import filterObject from './utils/filterObject.js';
@@ -19,6 +19,7 @@
 
 	import defaultScales from './settings/defaultScales.js';
 	import getCompleteDomain from './utils/getCompleteDomain.js';
+	import { LAYERCAKE_CONTEXT_KEY, setLayerCakeRunesContext } from './contexts.js';
 
 	const printDebug_debounced = debounce(printDebug, 200);
 
@@ -157,7 +158,7 @@
 	 */
 	let yReverseValue = $derived(
 		typeof yReverse === 'undefined'
-			? typeof /** @type {{ bandwidth?: Function }} */ (yScale).bandwidth === 'function'
+			? typeof (/** @type {{ bandwidth?: Function }} */ (yScale).bandwidth) === 'function'
 				? false
 				: true
 			: yReverse
@@ -180,7 +181,7 @@
 	 * This is mostly an escape-hatch
 	 */
 	/** @type {ConfigState} */
-	const config = $state({});
+	let config = $state({});
 
 	(() => {
 		if (x) config.x = x;
@@ -235,233 +236,225 @@
 	});
 
 	/* --------------------------------------------
-	 * Make store versions of each parameter
+	 * Make state versions of each parameter
 	 * Prefix these with `_` to keep things organized
 	 */
 	/** @param {AccessorInput} accessor */
 	const toAccessor = accessor => makeAccessor(/** @type {any} */ (accessor));
 
-	const _percentRange = writable(percentRange);
-	const _containerWidth = writable(containerWidth);
-	const _containerHeight = writable(containerHeight);
-	const _data = writable(data);
-	const _flatData = writable(flatData || data);
-	const _padding = writable(padding);
-	const _x = writable(toAccessor(x));
-	const _y = writable(toAccessor(y));
-	const _z = writable(toAccessor(z));
-	const _r = writable(toAccessor(r));
-	/** @type {import('svelte/store').Writable<DomainInput>} */
-	const _xDomain = writable(xDomain);
-	/** @type {import('svelte/store').Writable<DomainInput>} */
-	const _yDomain = writable(yDomain);
-	/** @type {import('svelte/store').Writable<DomainInput>} */
-	const _zDomain = writable(zDomain);
-	/** @type {import('svelte/store').Writable<DomainInput>} */
-	const _rDomain = writable(rDomain);
-	const _xNice = writable(xNice);
-	const _yNice = writable(yNice);
-	const _zNice = writable(zNice);
-	const _rNice = writable(rNice);
-	const _xReverse = writable(xReverse);
-	const _yReverse = writable(yReverseValue);
-	const _zReverse = writable(zReverse);
-	const _rReverse = writable(rReverse);
-	/** @type {import('svelte/store').Writable<ScalePaddingInput>} */
-	const _xPadding = writable(xPadding);
-	/** @type {import('svelte/store').Writable<ScalePaddingInput>} */
-	const _yPadding = writable(yPadding);
-	/** @type {import('svelte/store').Writable<ScalePaddingInput>} */
-	const _zPadding = writable(zPadding);
-	/** @type {import('svelte/store').Writable<ScalePaddingInput>} */
-	const _rPadding = writable(rPadding);
-	/** @type {import('svelte/store').Writable<RangeInput>} */
-	const _xRange = writable(xRange);
-	/** @type {import('svelte/store').Writable<RangeInput>} */
-	const _yRange = writable(yRange);
-	/** @type {import('svelte/store').Writable<RangeInput>} */
-	const _zRange = writable(zRange);
-	/** @type {import('svelte/store').Writable<RangeInput>} */
-	const _rRange = writable(rRange);
-	const _xScale = writable(xScale);
-	const _yScale = writable(yScale);
-	const _zScale = writable(zScale);
-	const _rScale = writable(rScale);
-	const _xDomainSort = writable(xDomainSort);
-	const _yDomainSort = writable(yDomainSort);
-	const _zDomainSort = writable(zDomainSort);
-	const _rDomainSort = writable(rDomainSort);
-	const _config = writable(config);
-	const _custom = writable(custom);
+	let _percentRange = $state(percentRange);
+	let _containerWidth = $state(containerWidth);
+	let _containerHeight = $state(containerHeight);
+	let _data = $state(data);
+	let _flatData = $state(flatData || data);
+	let _padding = $state(padding);
+	let _x = $state(toAccessor(x));
+	let _y = $state(toAccessor(y));
+	let _z = $state(toAccessor(z));
+	let _r = $state(toAccessor(r));
+	/** @type {DomainInput} */
+	let _xDomain = $state(xDomain);
+	/** @type {DomainInput} */
+	let _yDomain = $state(yDomain);
+	/** @type {DomainInput} */
+	let _zDomain = $state(zDomain);
+	/** @type {DomainInput} */
+	let _rDomain = $state(rDomain);
+	let _xNice = $state(xNice);
+	let _yNice = $state(yNice);
+	let _zNice = $state(zNice);
+	let _rNice = $state(rNice);
+	let _xReverse = $state(xReverse);
+	let _yReverse = $state(yReverseValue);
+	let _zReverse = $state(zReverse);
+	let _rReverse = $state(rReverse);
+	/** @type {ScalePaddingInput} */
+	let _xPadding = $state(xPadding);
+	/** @type {ScalePaddingInput} */
+	let _yPadding = $state(yPadding);
+	/** @type {ScalePaddingInput} */
+	let _zPadding = $state(zPadding);
+	/** @type {ScalePaddingInput} */
+	let _rPadding = $state(rPadding);
+	/** @type {RangeInput} */
+	let _xRange = $state(xRange);
+	/** @type {RangeInput} */
+	let _yRange = $state(yRange);
+	/** @type {RangeInput} */
+	let _zRange = $state(zRange);
+	/** @type {RangeInput} */
+	let _rRange = $state(rRange);
+	let _xScale = $state(xScale);
+	let _yScale = $state(yScale);
+	let _zScale = $state(zScale);
+	let _rScale = $state(rScale);
+	let _xDomainSort = $state(xDomainSort);
+	let _yDomainSort = $state(yDomainSort);
+	let _zDomainSort = $state(zDomainSort);
+	let _rDomainSort = $state(rDomainSort);
+	let _config = $state(config);
+	let _custom = $state(custom);
 
 	$effect.pre(() => {
-		$_percentRange = percentRange;
+		_percentRange = percentRange;
 	});
 	$effect.pre(() => {
-		$_containerWidth = containerWidth;
+		_containerWidth = containerWidth;
 	});
 	$effect.pre(() => {
-		$_containerHeight = containerHeight;
+		_containerHeight = containerHeight;
 	});
 	$effect.pre(() => {
-		$_data = data;
+		_data = data;
 	});
 	$effect.pre(() => {
-		$_flatData = flatData || data;
+		_flatData = flatData || data;
 	});
 	$effect.pre(() => {
-		$_padding = padding;
+		_padding = padding;
 	});
 	$effect.pre(() => {
-		$_x = toAccessor(x);
+		_x = toAccessor(x);
 	});
 	$effect.pre(() => {
-		$_y = toAccessor(y);
+		_y = toAccessor(y);
 	});
 	$effect.pre(() => {
-		$_z = toAccessor(z);
+		_z = toAccessor(z);
 	});
 	$effect.pre(() => {
-		$_r = toAccessor(r);
+		_r = toAccessor(r);
 	});
 	$effect.pre(() => {
-		$_xDomain = xDomain;
+		_xDomain = xDomain;
 	});
 	$effect.pre(() => {
-		$_yDomain = yDomain;
+		_yDomain = yDomain;
 	});
 	$effect.pre(() => {
-		$_zDomain = zDomain;
+		_zDomain = zDomain;
 	});
 	$effect.pre(() => {
-		$_rDomain = rDomain;
+		_rDomain = rDomain;
 	});
 	$effect.pre(() => {
-		$_xNice = xNice;
+		_xNice = xNice;
 	});
 	$effect.pre(() => {
-		$_yNice = yNice;
+		_yNice = yNice;
 	});
 	$effect.pre(() => {
-		$_zNice = zNice;
+		_zNice = zNice;
 	});
 	$effect.pre(() => {
-		$_rNice = rNice;
+		_rNice = rNice;
 	});
 	$effect.pre(() => {
-		$_xReverse = xReverse;
+		_xReverse = xReverse;
 	});
 	$effect.pre(() => {
-		$_yReverse = yReverseValue;
+		_yReverse = yReverseValue;
 	});
 	$effect.pre(() => {
-		$_zReverse = zReverse;
+		_zReverse = zReverse;
 	});
 	$effect.pre(() => {
-		$_rReverse = rReverse;
+		_rReverse = rReverse;
 	});
 	$effect.pre(() => {
-		$_xPadding = xPadding;
+		_xPadding = xPadding;
 	});
 	$effect.pre(() => {
-		$_yPadding = yPadding;
+		_yPadding = yPadding;
 	});
 	$effect.pre(() => {
-		$_zPadding = zPadding;
+		_zPadding = zPadding;
 	});
 	$effect.pre(() => {
-		$_rPadding = rPadding;
+		_rPadding = rPadding;
 	});
 	$effect.pre(() => {
-		$_xRange = xRange;
+		_xRange = xRange;
 	});
 	$effect.pre(() => {
-		$_yRange = yRange;
+		_yRange = yRange;
 	});
 	$effect.pre(() => {
-		$_zRange = zRange;
+		_zRange = zRange;
 	});
 	$effect.pre(() => {
-		$_rRange = rRange;
+		_rRange = rRange;
 	});
 	$effect.pre(() => {
-		$_xScale = xScale;
+		_xScale = xScale;
 	});
 	$effect.pre(() => {
-		$_yScale = yScale;
+		_yScale = yScale;
 	});
 	$effect.pre(() => {
-		$_zScale = zScale;
+		_zScale = zScale;
 	});
 	$effect.pre(() => {
-		$_rScale = rScale;
+		_rScale = rScale;
 	});
 	$effect.pre(() => {
-		$_custom = custom;
+		_custom = custom;
 	});
 	$effect.pre(() => {
-		$_config = config;
+		_config = config;
 	});
 
 	/* --------------------------------------------
 	 * Create derived values
 	 * Suffix these with `_d`
 	 */
-	const activeGetters_d = derived_store([_x, _y, _z, _r], ([$x, $y, $z, $r]) => {
+	let activeGetters_d = $derived.by(() => {
 		const obj = {};
-		if ($x) {
-			obj.x = $x;
+		if (_x) {
+			obj.x = _x;
 		}
-		if ($y) {
-			obj.y = $y;
+		if (_y) {
+			obj.y = _y;
 		}
-		if ($z) {
-			obj.z = $z;
+		if (_z) {
+			obj.z = _z;
 		}
-		if ($r) {
-			obj.r = $r;
+		if (_r) {
+			obj.r = _r;
 		}
 		return obj;
 	});
 
-	const padding_d = derived_store([_padding, _containerWidth, _containerHeight], ([$padding]) => {
+	let padding_d = $derived.by(() => {
 		const defaultPadding = { top: 0, right: 0, bottom: 0, left: 0 };
-		return Object.assign(defaultPadding, $padding);
+		return Object.assign(defaultPadding, _padding);
 	});
 
-	const box_d = derived_store(
-		[_containerWidth, _containerHeight, padding_d],
-		([$containerWidth, $containerHeight, $padding]) => {
-			const b = {};
-			b.top = $padding.top;
-			b.right = $containerWidth - $padding.right;
-			b.bottom = $containerHeight - $padding.bottom;
-			b.left = $padding.left;
-			b.width = b.right - b.left;
-			b.height = b.bottom - b.top;
-			if (verbose === true) {
-				if (b.width <= 0 && isMounted === true) {
-					console.warn(
-						'[LayerCake] Target div has zero or negative width. Did you forget to set an explicit width in CSS on the container?'
-					);
-				}
-				if (b.height <= 0 && isMounted === true) {
-					console.warn(
-						'[LayerCake] Target div has zero or negative height. Did you forget to set an explicit height in CSS on the container?'
-					);
-				}
+	let box_d = $derived.by(() => {
+		const b = {};
+		b.top = padding_d.top;
+		b.right = _containerWidth - padding_d.right;
+		b.bottom = _containerHeight - padding_d.bottom;
+		b.left = padding_d.left;
+		b.width = b.right - b.left;
+		b.height = b.bottom - b.top;
+		if (verbose === true) {
+			if (b.width <= 0 && isMounted === true) {
+				console.warn(
+					'[LayerCake] Target div has zero or negative width. Did you forget to set an explicit width in CSS on the container?'
+				);
 			}
-			return b;
+			if (b.height <= 0 && isMounted === true) {
+				console.warn(
+					'[LayerCake] Target div has zero or negative height. Did you forget to set an explicit height in CSS on the container?'
+				);
+			}
 		}
-	);
-
-	const width_d = derived_store([box_d], ([$box]) => {
-		return $box.width;
+		return b;
 	});
 
-	const height_d = derived_store([box_d], ([$box]) => {
-		return $box.height;
-	});
+	let width_d = $derived(box_d.width);
+	let height_d = $derived(box_d.height);
 
 	/* --------------------------------------------
 	 * Calculate extents by taking the extent of the data
@@ -469,82 +462,59 @@
 	 * Note that this is different from an "extent" passed
 	 * in as a domain, which can be a partial domain
 	 */
-	const extents_d = derived_store(
-		[
-			_flatData,
-			activeGetters_d,
-			_xScale,
-			_yScale,
-			_rScale,
-			_zScale,
-			_xDomain,
-			_yDomain,
-			_zDomain,
-			_rDomain,
-			_xDomainSort,
-			_yDomainSort,
-			_zDomainSort,
-			_rDomainSort
-		],
-		([
-			$flatData,
-			$activeGetters,
-			$_xScale,
-			$_yScale,
-			$_rScale,
-			$_zScale,
-			$xDomain,
-			$yDomain,
-			$zDomain,
-			$rDomain,
-			$_xDomainSort,
-			$_yDomainSort,
-			$_zDomainSort,
-			$_rDomainSort
-		]) => {
-			const scaleLookup = {
-				x: { scale: $_xScale, sort: $_xDomainSort },
-				y: { scale: $_yScale, sort: $_yDomainSort },
-				r: { scale: $_rScale, sort: $_rDomainSort },
-				z: { scale: $_zScale, sort: $_zDomainSort }
-			};
+	let extents_d = $derived.by(() => {
+		const scaleLookup = {
+			x: { scale: _xScale, sort: _xDomainSort },
+			y: { scale: _yScale, sort: _yDomainSort },
+			r: { scale: _rScale, sort: _rDomainSort },
+			z: { scale: _zScale, sort: _zDomainSort }
+		};
 
-			/**
-			 * Skip any extents that the user already set a min and max for
-			 */
-			const extents = Object.fromEntries(
-				[
-					['x', getCompleteDomain($xDomain)],
-					['y', getCompleteDomain($yDomain)],
-					['z', getCompleteDomain($zDomain)],
-					['r', getCompleteDomain($rDomain)]
-				].filter(([_, v]) => v !== false)
-			);
+		/**
+		 * Skip any extents that the user already set a min and max for
+		 */
+		const extents = Object.fromEntries(
+			[
+				['x', getCompleteDomain(_xDomain)],
+				['y', getCompleteDomain(_yDomain)],
+				['z', getCompleteDomain(_zDomain)],
+				['r', getCompleteDomain(_rDomain)]
+			].filter(([_, v]) => v !== false)
+		);
 
-			const getters = filterObject($activeGetters, extents);
-			const activeScales = Object.fromEntries(
-				Object.keys(getters).map(k => {
-					const key = /** @type {'x'|'y'|'z'|'r'} */ (k);
-					return [key, scaleLookup[key]];
-				})
-			);
+		const getters = filterObject(activeGetters_d, extents);
+		const activeScales = Object.fromEntries(
+			Object.keys(getters).map(k => {
+				const key = /** @type {'x'|'y'|'z'|'r'} */ (k);
+				return [key, scaleLookup[key]];
+			})
+		);
 
-			if (Object.keys(getters).length > 0) {
-				const calculatedExtents = calcScaleExtents($flatData, getters, activeScales);
-				return { ...calculatedExtents, ...extents };
-			} else {
-				return extents;
-			}
+		if (Object.keys(getters).length > 0) {
+			const calculatedExtents = calcScaleExtents(_flatData, getters, activeScales);
+			return { ...calculatedExtents, ...extents };
+		} else {
+			return extents;
 		}
-	);
+	});
 
-	const xDomain_d = derived_store([extents_d, _xDomain], calcDomain('x'));
-	const yDomain_d = derived_store([extents_d, _yDomain], calcDomain('y'));
-	const zDomain_d = derived_store([extents_d, _zDomain], calcDomain('z'));
-	const rDomain_d = derived_store([extents_d, _rDomain], calcDomain('r'));
+	const xDomainCalc = calcDomain('x');
+	const yDomainCalc = calcDomain('y');
+	const zDomainCalc = calcDomain('z');
+	const rDomainCalc = calcDomain('r');
 
-	const xScale_d = derived_store(
-		[
+	let xDomain_d = $derived(xDomainCalc([extents_d, _xDomain]));
+	let yDomain_d = $derived(yDomainCalc([extents_d, _yDomain]));
+	let zDomain_d = $derived(zDomainCalc([extents_d, _zDomain]));
+	let rDomain_d = $derived(rDomainCalc([extents_d, _rDomain]));
+
+	const xScaleCreator = createScale('x');
+	const yScaleCreator = createScale('y');
+	const zScaleCreator = createScale('z');
+	const rScaleCreator = createScale('r');
+
+	let xScale_d = $derived(
+		xScaleCreator([
 			_xScale,
 			extents_d,
 			xDomain_d,
@@ -555,13 +525,12 @@
 			height_d,
 			_xRange,
 			_percentRange
-		],
-		createScale('x')
+		])
 	);
-	const xGet_d = derived_store([_x, xScale_d], createGetter);
+	let xGet_d = $derived(createGetter([_x, xScale_d]));
 
-	const yScale_d = derived_store(
-		[
+	let yScale_d = $derived(
+		yScaleCreator([
 			_yScale,
 			extents_d,
 			yDomain_d,
@@ -572,13 +541,12 @@
 			height_d,
 			_yRange,
 			_percentRange
-		],
-		createScale('y')
+		])
 	);
-	const yGet_d = derived_store([_y, yScale_d], createGetter);
+	let yGet_d = $derived(createGetter([_y, yScale_d]));
 
-	const zScale_d = derived_store(
-		[
+	let zScale_d = $derived(
+		zScaleCreator([
 			_zScale,
 			extents_d,
 			zDomain_d,
@@ -589,13 +557,12 @@
 			height_d,
 			_zRange,
 			_percentRange
-		],
-		createScale('z')
+		])
 	);
-	const zGet_d = derived_store([_z, zScale_d], createGetter);
+	let zGet_d = $derived(createGetter([_z, zScale_d]));
 
-	const rScale_d = derived_store(
-		[
+	let rScale_d = $derived(
+		rScaleCreator([
 			_rScale,
 			extents_d,
 			rDomain_d,
@@ -606,96 +573,458 @@
 			height_d,
 			_rRange,
 			_percentRange
-		],
-		createScale('r')
+		])
 	);
-	const rGet_d = derived_store([_r, rScale_d], createGetter);
+	let rGet_d = $derived(createGetter([_r, rScale_d]));
 
 	// Create new _Domains in case we ran `.nice()` over our domain on scale initialization
-	const xDomain_d_possibly_nice = derived_store(xScale_d, $xScale_d => $xScale_d.domain());
-	const yDomain_d_possibly_nice = derived_store(yScale_d, $yScale_d => $yScale_d.domain());
-	const zDomain_d_possibly_nice = derived_store(zScale_d, $zScale_d => $zScale_d.domain());
-	const rDomain_d_possibly_nice = derived_store(rScale_d, $rScale_d => $rScale_d.domain());
+	let xDomain_d_possibly_nice = $derived(xScale_d.domain());
+	let yDomain_d_possibly_nice = $derived(yScale_d.domain());
+	let zDomain_d_possibly_nice = $derived(zScale_d.domain());
+	let rDomain_d_possibly_nice = $derived(rScale_d.domain());
 
-	const xRange_d = derived_store([xScale_d], getRange);
-	const yRange_d = derived_store([yScale_d], getRange);
-	const zRange_d = derived_store([zScale_d], getRange);
-	const rRange_d = derived_store([rScale_d], getRange);
+	let xRange_d = $derived(getRange([xScale_d]));
+	let yRange_d = $derived(getRange([yScale_d]));
+	let zRange_d = $derived(getRange([zScale_d]));
+	let rRange_d = $derived(getRange([rScale_d]));
 
-	const aspectRatio_d = derived_store([width_d, height_d], ([$width, $height]) => {
-		return $width / $height;
-	});
+	let aspectRatio_d = $derived(width_d / height_d);
 
-	const context = {
-		activeGetters: activeGetters_d,
-		width: width_d,
-		height: height_d,
-		percentRange: _percentRange,
-		aspectRatio: aspectRatio_d,
-		containerWidth: _containerWidth,
-		containerHeight: _containerHeight,
-		x: _x,
-		y: _y,
-		z: _z,
-		r: _r,
-		custom: _custom,
-		data: _data,
-		xNice: _xNice,
-		yNice: _yNice,
-		zNice: _zNice,
-		rNice: _rNice,
-		xDomainSort: _xDomainSort,
-		yDomainSort: _yDomainSort,
-		zDomainSort: _zDomainSort,
-		rDomainSort: _rDomainSort,
-		xReverse: _xReverse,
-		yReverse: _yReverse,
-		zReverse: _zReverse,
-		rReverse: _rReverse,
-		xPadding: _xPadding,
-		yPadding: _yPadding,
-		zPadding: _zPadding,
-		rPadding: _rPadding,
-		padding: padding_d,
-		flatData: _flatData,
-		extents: extents_d,
-		xDomain: xDomain_d_possibly_nice,
-		yDomain: yDomain_d_possibly_nice,
-		zDomain: zDomain_d_possibly_nice,
-		rDomain: rDomain_d_possibly_nice,
-		xRange: xRange_d,
-		yRange: yRange_d,
-		zRange: zRange_d,
-		rRange: rRange_d,
-		config: _config,
-		xScale: xScale_d,
-		xGet: xGet_d,
-		yScale: yScale_d,
-		yGet: yGet_d,
-		zScale: zScale_d,
-		zGet: zGet_d,
-		rScale: rScale_d,
-		rGet: rGet_d
+	/**
+	 * @template T
+	 * @typedef {() => T} ContextGetter
+	 */
+
+	/**
+	 * @template T
+	 * @typedef {(value: T) => void} ContextSetter
+	 */
+
+	/**
+	 * @template T
+	 * @param {ContextGetter<T>} getter
+	 */
+	const storeReadable = getter => toStore(getter);
+
+	/**
+	 * @template T
+	 * @param {ContextGetter<T>} getter
+	 * @param {ContextSetter<T>} setter
+	 */
+	const storeWritable = (getter, setter) => toStore(getter, setter);
+
+	const legacyContext = {
+		activeGetters: storeReadable(() => activeGetters_d),
+		width: storeReadable(() => width_d),
+		height: storeReadable(() => height_d),
+		percentRange: storeWritable(
+			() => _percentRange,
+			value => {
+				_percentRange = value;
+			}
+		),
+		aspectRatio: storeReadable(() => aspectRatio_d),
+		containerWidth: storeWritable(
+			() => _containerWidth,
+			value => {
+				_containerWidth = value;
+			}
+		),
+		containerHeight: storeWritable(
+			() => _containerHeight,
+			value => {
+				_containerHeight = value;
+			}
+		),
+		x: storeWritable(
+			() => _x,
+			value => {
+				_x = value;
+			}
+		),
+		y: storeWritable(
+			() => _y,
+			value => {
+				_y = value;
+			}
+		),
+		z: storeWritable(
+			() => _z,
+			value => {
+				_z = value;
+			}
+		),
+		r: storeWritable(
+			() => _r,
+			value => {
+				_r = value;
+			}
+		),
+		custom: storeWritable(
+			() => _custom,
+			value => {
+				_custom = value;
+			}
+		),
+		data: storeWritable(
+			() => _data,
+			value => {
+				_data = value;
+			}
+		),
+		xNice: storeWritable(
+			() => _xNice,
+			value => {
+				_xNice = value;
+			}
+		),
+		yNice: storeWritable(
+			() => _yNice,
+			value => {
+				_yNice = value;
+			}
+		),
+		zNice: storeWritable(
+			() => _zNice,
+			value => {
+				_zNice = value;
+			}
+		),
+		rNice: storeWritable(
+			() => _rNice,
+			value => {
+				_rNice = value;
+			}
+		),
+		xDomainSort: storeWritable(
+			() => _xDomainSort,
+			value => {
+				_xDomainSort = value;
+			}
+		),
+		yDomainSort: storeWritable(
+			() => _yDomainSort,
+			value => {
+				_yDomainSort = value;
+			}
+		),
+		zDomainSort: storeWritable(
+			() => _zDomainSort,
+			value => {
+				_zDomainSort = value;
+			}
+		),
+		rDomainSort: storeWritable(
+			() => _rDomainSort,
+			value => {
+				_rDomainSort = value;
+			}
+		),
+		xReverse: storeWritable(
+			() => _xReverse,
+			value => {
+				_xReverse = value;
+			}
+		),
+		yReverse: storeWritable(
+			() => _yReverse,
+			value => {
+				_yReverse = value;
+			}
+		),
+		zReverse: storeWritable(
+			() => _zReverse,
+			value => {
+				_zReverse = value;
+			}
+		),
+		rReverse: storeWritable(
+			() => _rReverse,
+			value => {
+				_rReverse = value;
+			}
+		),
+		xPadding: storeWritable(
+			() => _xPadding,
+			value => {
+				_xPadding = value;
+			}
+		),
+		yPadding: storeWritable(
+			() => _yPadding,
+			value => {
+				_yPadding = value;
+			}
+		),
+		zPadding: storeWritable(
+			() => _zPadding,
+			value => {
+				_zPadding = value;
+			}
+		),
+		rPadding: storeWritable(
+			() => _rPadding,
+			value => {
+				_rPadding = value;
+			}
+		),
+		padding: storeReadable(() => padding_d),
+		flatData: storeWritable(
+			() => _flatData,
+			value => {
+				_flatData = value;
+			}
+		),
+		extents: storeReadable(() => extents_d),
+		xDomain: storeReadable(() => xDomain_d_possibly_nice),
+		yDomain: storeReadable(() => yDomain_d_possibly_nice),
+		zDomain: storeReadable(() => zDomain_d_possibly_nice),
+		rDomain: storeReadable(() => rDomain_d_possibly_nice),
+		xRange: storeReadable(() => xRange_d),
+		yRange: storeReadable(() => yRange_d),
+		zRange: storeReadable(() => zRange_d),
+		rRange: storeReadable(() => rRange_d),
+		config: storeWritable(
+			() => _config,
+			value => {
+				_config = value;
+			}
+		),
+		xScale: storeReadable(() => xScale_d),
+		xGet: storeReadable(() => xGet_d),
+		yScale: storeReadable(() => yScale_d),
+		yGet: storeReadable(() => yGet_d),
+		zScale: storeReadable(() => zScale_d),
+		zGet: storeReadable(() => zGet_d),
+		rScale: storeReadable(() => rScale_d),
+		rGet: storeReadable(() => rGet_d)
 	};
 
-	setContext('LayerCake', context);
+	setContext(LAYERCAKE_CONTEXT_KEY, legacyContext);
+
+	/**
+	 * @template T
+	 * @param {ContextGetter<T>} getter
+	 * @param {ContextSetter<T>} [setter]
+	 * @returns {PropertyDescriptor}
+	 */
+	function createRuneDescriptor(getter, setter) {
+		/** @type {PropertyDescriptor} */
+		const descriptor = {
+			enumerable: true,
+			get: getter
+		};
+		if (setter) {
+			descriptor.set = setter;
+		}
+		return descriptor;
+	}
+
+	const layerCakeRunesContext = {};
+	Object.defineProperties(layerCakeRunesContext, {
+		activeGetters: createRuneDescriptor(() => activeGetters_d),
+		width: createRuneDescriptor(() => width_d),
+		height: createRuneDescriptor(() => height_d),
+		percentRange: createRuneDescriptor(
+			() => _percentRange,
+			value => {
+				_percentRange = value;
+			}
+		),
+		aspectRatio: createRuneDescriptor(() => aspectRatio_d),
+		containerWidth: createRuneDescriptor(
+			() => _containerWidth,
+			value => {
+				_containerWidth = value;
+			}
+		),
+		containerHeight: createRuneDescriptor(
+			() => _containerHeight,
+			value => {
+				_containerHeight = value;
+			}
+		),
+		x: createRuneDescriptor(
+			() => _x,
+			value => {
+				_x = value;
+			}
+		),
+		y: createRuneDescriptor(
+			() => _y,
+			value => {
+				_y = value;
+			}
+		),
+		z: createRuneDescriptor(
+			() => _z,
+			value => {
+				_z = value;
+			}
+		),
+		r: createRuneDescriptor(
+			() => _r,
+			value => {
+				_r = value;
+			}
+		),
+		custom: createRuneDescriptor(
+			() => _custom,
+			value => {
+				_custom = value;
+			}
+		),
+		data: createRuneDescriptor(
+			() => _data,
+			value => {
+				_data = value;
+			}
+		),
+		xNice: createRuneDescriptor(
+			() => _xNice,
+			value => {
+				_xNice = value;
+			}
+		),
+		yNice: createRuneDescriptor(
+			() => _yNice,
+			value => {
+				_yNice = value;
+			}
+		),
+		zNice: createRuneDescriptor(
+			() => _zNice,
+			value => {
+				_zNice = value;
+			}
+		),
+		rNice: createRuneDescriptor(
+			() => _rNice,
+			value => {
+				_rNice = value;
+			}
+		),
+		xDomainSort: createRuneDescriptor(
+			() => _xDomainSort,
+			value => {
+				_xDomainSort = value;
+			}
+		),
+		yDomainSort: createRuneDescriptor(
+			() => _yDomainSort,
+			value => {
+				_yDomainSort = value;
+			}
+		),
+		zDomainSort: createRuneDescriptor(
+			() => _zDomainSort,
+			value => {
+				_zDomainSort = value;
+			}
+		),
+		rDomainSort: createRuneDescriptor(
+			() => _rDomainSort,
+			value => {
+				_rDomainSort = value;
+			}
+		),
+		xReverse: createRuneDescriptor(
+			() => _xReverse,
+			value => {
+				_xReverse = value;
+			}
+		),
+		yReverse: createRuneDescriptor(
+			() => _yReverse,
+			value => {
+				_yReverse = value;
+			}
+		),
+		zReverse: createRuneDescriptor(
+			() => _zReverse,
+			value => {
+				_zReverse = value;
+			}
+		),
+		rReverse: createRuneDescriptor(
+			() => _rReverse,
+			value => {
+				_rReverse = value;
+			}
+		),
+		xPadding: createRuneDescriptor(
+			() => _xPadding,
+			value => {
+				_xPadding = value;
+			}
+		),
+		yPadding: createRuneDescriptor(
+			() => _yPadding,
+			value => {
+				_yPadding = value;
+			}
+		),
+		zPadding: createRuneDescriptor(
+			() => _zPadding,
+			value => {
+				_zPadding = value;
+			}
+		),
+		rPadding: createRuneDescriptor(
+			() => _rPadding,
+			value => {
+				_rPadding = value;
+			}
+		),
+		padding: createRuneDescriptor(() => padding_d),
+		flatData: createRuneDescriptor(
+			() => _flatData,
+			value => {
+				_flatData = value;
+			}
+		),
+		extents: createRuneDescriptor(() => extents_d),
+		xDomain: createRuneDescriptor(() => xDomain_d_possibly_nice),
+		yDomain: createRuneDescriptor(() => yDomain_d_possibly_nice),
+		zDomain: createRuneDescriptor(() => zDomain_d_possibly_nice),
+		rDomain: createRuneDescriptor(() => rDomain_d_possibly_nice),
+		xRange: createRuneDescriptor(() => xRange_d),
+		yRange: createRuneDescriptor(() => yRange_d),
+		zRange: createRuneDescriptor(() => zRange_d),
+		rRange: createRuneDescriptor(() => rRange_d),
+		config: createRuneDescriptor(
+			() => _config,
+			value => {
+				_config = value;
+			}
+		),
+		xScale: createRuneDescriptor(() => xScale_d),
+		xGet: createRuneDescriptor(() => xGet_d),
+		yScale: createRuneDescriptor(() => yScale_d),
+		yGet: createRuneDescriptor(() => yGet_d),
+		zScale: createRuneDescriptor(() => zScale_d),
+		zGet: createRuneDescriptor(() => zGet_d),
+		rScale: createRuneDescriptor(() => rScale_d),
+		rGet: createRuneDescriptor(() => rGet_d)
+	});
+	setLayerCakeRunesContext(layerCakeRunesContext);
 
 	$effect.pre(() => {
-		if ($box_d && debug === true && (ssr === true || typeof window !== 'undefined')) {
+		if (box_d && debug === true && (ssr === true || typeof window !== 'undefined')) {
 			// Call this as a debounce so that it doesn't get called multiple times as these vars get filled in
 			printDebug_debounced({
-				data: $_data,
-				flatData: typeof flatData !== 'undefined' ? $_flatData : null,
-				boundingBox: $box_d,
-				activeGetters: $activeGetters_d,
+				data: _data,
+				flatData: typeof flatData !== 'undefined' ? _flatData : null,
+				boundingBox: box_d,
+				activeGetters: activeGetters_d,
 				x: config.x,
 				y: config.y,
 				z: config.z,
 				r: config.r,
-				xScale: $xScale_d,
-				yScale: $yScale_d,
-				zScale: $zScale_d,
-				rScale: $rScale_d
+				xScale: xScale_d,
+				yScale: yScale_d,
+				zScale: zScale_d,
+				rScale: rScale_d
 			});
 		}
 	});
@@ -716,55 +1045,55 @@
 	>
 		{@render children?.({
 			element,
-			width: $width_d,
-			height: $height_d,
-			aspectRatio: $aspectRatio_d,
-			containerWidth: $_containerWidth,
-			containerHeight: $_containerHeight,
-			activeGetters: $activeGetters_d,
-			percentRange: $_percentRange,
-			x: $_x,
-			y: $_y,
-			z: $_z,
-			r: $_r,
-			custom: $_custom,
-			data: $_data,
-			xNice: $_xNice,
-			yNice: $_yNice,
-			zNice: $_zNice,
-			rNice: $_rNice,
-			xDomainSort: $_xDomainSort,
-			yDomainSort: $_yDomainSort,
-			zDomainSort: $_zDomainSort,
-			rDomainSort: $_rDomainSort,
-			xReverse: $_xReverse,
-			yReverse: $_yReverse,
-			zReverse: $_zReverse,
-			rReverse: $_rReverse,
-			xPadding: $_xPadding,
-			yPadding: $_yPadding,
-			zPadding: $_zPadding,
-			rPadding: $_rPadding,
-			padding: $padding_d,
-			flatData: $_flatData,
-			extents: $extents_d,
-			xDomain: $xDomain_d,
-			yDomain: $yDomain_d,
-			zDomain: $zDomain_d,
-			rDomain: $rDomain_d,
-			xRange: $xRange_d,
-			yRange: $yRange_d,
-			zRange: $zRange_d,
-			rRange: $rRange_d,
-			config: $_config,
-			xScale: $xScale_d,
-			xGet: $xGet_d,
-			yScale: $yScale_d,
-			yGet: $yGet_d,
-			zScale: $zScale_d,
-			zGet: $zGet_d,
-			rScale: $rScale_d,
-			rGet: $rGet_d
+			width: width_d,
+			height: height_d,
+			aspectRatio: aspectRatio_d,
+			containerWidth: _containerWidth,
+			containerHeight: _containerHeight,
+			activeGetters: activeGetters_d,
+			percentRange: _percentRange,
+			x: _x,
+			y: _y,
+			z: _z,
+			r: _r,
+			custom: _custom,
+			data: _data,
+			xNice: _xNice,
+			yNice: _yNice,
+			zNice: _zNice,
+			rNice: _rNice,
+			xDomainSort: _xDomainSort,
+			yDomainSort: _yDomainSort,
+			zDomainSort: _zDomainSort,
+			rDomainSort: _rDomainSort,
+			xReverse: _xReverse,
+			yReverse: _yReverse,
+			zReverse: _zReverse,
+			rReverse: _rReverse,
+			xPadding: _xPadding,
+			yPadding: _yPadding,
+			zPadding: _zPadding,
+			rPadding: _rPadding,
+			padding: padding_d,
+			flatData: _flatData,
+			extents: extents_d,
+			xDomain: xDomain_d,
+			yDomain: yDomain_d,
+			zDomain: zDomain_d,
+			rDomain: rDomain_d,
+			xRange: xRange_d,
+			yRange: yRange_d,
+			zRange: zRange_d,
+			rRange: rRange_d,
+			config: _config,
+			xScale: xScale_d,
+			xGet: xGet_d,
+			yScale: yScale_d,
+			yGet: yGet_d,
+			zScale: zScale_d,
+			zGet: zGet_d,
+			rScale: rScale_d,
+			rGet: rGet_d
 		})}
 	</div>
 {/if}

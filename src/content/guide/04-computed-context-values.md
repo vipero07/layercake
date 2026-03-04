@@ -10,6 +10,28 @@ In addition to the values you set on the LayerCake component, additional propert
 </LayerCake>
 ```
 
+You can access these context values in two ways:
+
+1. Legacy store context via `getContext('LayerCake')` (use `$` prefixes in templates).
+2. Runes-native context via `getLayerCakeRunesContext()` from `layercake` (same keys, no `$` prefixes).
+3. Raw runes key fallback: `getContext('LayerCake.runes')`.
+
+```svelte
+<script>
+	import { getLayerCakeRunesContext } from 'layercake';
+
+	const ctx = getLayerCakeRunesContext();
+
+	$: chartWidth = ctx.width;
+	$: scaledX = ctx.xGet ? ctx.xGet({ myX: 10 }) : null;
+
+	function setNiceDomains() {
+		ctx.xNice = true;
+		ctx.yNice = true;
+	}
+</script>
+```
+
 ### activeGetters `Object`
 
 An object that has a key for each dimension of data you have provided an accessor key for and a value that is the accessor function. This used internally but it's exposed here in case it's useful.

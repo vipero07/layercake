@@ -176,7 +176,13 @@ This component also has a [named slot](https://svelte.dev/docs#slot_name) for ad
 </style>
 ```
 
-In the component, you access the canvas context with `const { ctx } = getContext('canvas');`. This value is on a different context from the `getContext('LayerCake')` one because you could have multiple canvas layers and there wouldn't be an easy way to grab the right one. This way, the component always has access to just its parent Canvas component.
+In the component, you can access canvas context in either API style:
+
+1. Legacy store context: `const { ctx } = getContext('canvas');`
+2. Runes-native context: `const canvasCtx = getCanvasRunesContext();` (from `layercake`)
+3. Raw runes key fallback: `getContext('canvas.runes')`
+
+This context is separate from `getContext('LayerCake')` because you could have multiple canvas layers and each layer should receive its own parent canvas context.
 
 > Warning: If you want to draw multiple canvas layers, use one `<Canvas>` tag each. There is a bug in [Svelte's reactivity](https://github.com/mhkeller/layercake/issues/50) that will cause an infinite loop if you add two or more components in a single `<Canvas>` tag.
 
@@ -239,6 +245,33 @@ Here's an example showing a scatter plot.
 </script>
 ```
 
+Runes-native equivalent:
+
+```svelte
+<script>
+	import { getCanvasRunesContext, getLayerCakeRunesContext, scaleCanvas } from 'layercake';
+	import { onMount, untrack } from 'svelte';
+
+	const { data, xGet, yGet, width, height } = getLayerCakeRunesContext();
+	const canvasCtx = getCanvasRunesContext();
+
+	onMount(() => {
+		$effect(() => {
+			if (width && height) {
+				untrack(() => {
+					if (!canvasCtx.ctx) return;
+					scaleCanvas(canvasCtx.ctx, width, height);
+				});
+			}
+		});
+	});
+
+	function replaceContext(nextCtx) {
+		canvasCtx.ctx = nextCtx;
+	}
+</script>
+```
+
 ### WebGL
 
 ```svelte
@@ -267,8 +300,28 @@ Here's an example showing a scatter plot.
 </style>
 ```
 
-In the component, you access the canvas context with `const { gl } = getContext('gl');`. This value is on a different context from the `getContext('LayerCake')` one because you could have multiple WebGL layers and there wouldn't be an easy way to grab the right one.
+In the component, you can access WebGL context in either API style:
+
+1. Legacy store context: `const { gl } = getContext('gl');`
+2. Runes-native context: `const webglCtx = getWebGLRunesContext();` (from `layercake`)
+3. Raw runes key fallback: `getContext('gl.runes')`
+
+This value is on a different context from `getContext('LayerCake')` because you could have multiple WebGL layers and each layer should receive its own parent WebGL context.
 
 > Since the `gl` value is a normal WebGL context, the underlying canvas element is accessible under `gl.canvas`.
+
+With runes context, you can also assign the current value directly:
+
+```svelte
+<script>
+	import { getWebGLRunesContext } from 'layercake';
+
+	const webglCtx = getWebGLRunesContext();
+
+	function replaceContext(nextGl) {
+		webglCtx.gl = nextGl;
+	}
+</script>
+```
 
 See the [WebGL scatter chart](/example/ScatterWebgl) for a working example.

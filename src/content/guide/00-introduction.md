@@ -211,8 +211,9 @@ This is what the scatter component looks like:
 
 A few notes on this component:
 
-1. Everything that you export from `getContext('LayerCake')` is a [Svelte store](https://svelte.dev/docs#svelte_store) so prefix them with `$` in the template.
-2. This example is a bit verbose because we're calling our accessor functions and then our scale functions. You can combine these two steps with the built-in `xGet` and `yGet` functions. Like so:
+1. The legacy `getContext('LayerCake')` API returns [Svelte stores](https://svelte.dev/docs#svelte_store), so prefix those values with `$` in templates.
+2. You can also use the runes-native API with `getLayerCakeRunesContext()` from `layercake`, which exposes the same keys as direct reactive values (no `$` prefix). If needed, the equivalent raw key is `getContext('LayerCake.runes')`.
+3. This example is a bit verbose because we're calling our accessor functions and then our scale functions. You can combine these two steps with the built-in `xGet` and `yGet` functions. Like so:
 
 ```svelte
 <!-- { filename: './components/Scatter.svelte' } -->
@@ -233,6 +234,38 @@ A few notes on this component:
 		<circle cx={$xGet(d)} cy={$yGet(d)} {fill} {r} />
 	{/each}
 </g>
+```
+
+Runes-native equivalent:
+
+```svelte
+<!-- { filename: './components/Scatter.svelte' } -->
+<script>
+	import { getLayerCakeRunesContext } from 'layercake';
+
+	const { data, xGet, yGet } = getLayerCakeRunesContext();
+	let { fill = '#000', r = 5 } = $props();
+</script>
+
+<g>
+	{#each data as d}
+		<circle cx={xGet(d)} cy={yGet(d)} {fill} {r} />
+	{/each}
+</g>
+```
+
+Writable values in the runes API can be assigned directly:
+
+```svelte
+<script>
+	import { getLayerCakeRunesContext } from 'layercake';
+
+	const ctx = getLayerCakeRunesContext();
+
+	function swapData(nextData) {
+		ctx.data = nextData;
+	}
+</script>
 ```
 
 > Many common chart types have example pages. See the gallery at <https://layercake.graphics> or use the dropdown menu at the top of the page to navigate to one.

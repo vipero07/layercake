@@ -4,8 +4,9 @@
  -->
 <script>
 	import { getContext, onMount, setContext } from 'svelte';
-	import { writable } from 'svelte/store';
+	import { toStore } from 'svelte/store';
 	import scaleCanvas from '../lib/scaleCanvas.js';
+	import { CANVAS_CONTEXT_KEY, setCanvasRunesContext } from '../contexts.js';
 
 	const { width, height, padding } = getContext('LayerCake');
 
@@ -38,10 +39,29 @@
 	/**
 	 * @type {{ ctx: import('svelte/store').Writable<CanvasRenderingContext2D|null> }}
 	 */
-	const cntxt = {
-		ctx: writable(null)
+	const legacyContext = {
+		ctx: toStore(
+			() => context,
+			value => {
+				context = value;
+			}
+		)
 	};
-	setContext('canvas', cntxt);
+	setContext(CANVAS_CONTEXT_KEY, legacyContext);
+
+	const runesContext = {};
+	Object.defineProperties(runesContext, {
+		ctx: {
+			enumerable: true,
+			get() {
+				return context;
+			},
+			set(value) {
+				context = value;
+			}
+		}
+	});
+	setCanvasRunesContext(runesContext);
 
 	onMount(() => {
 		if (element) {
@@ -50,12 +70,6 @@
 				scaleCanvas(context, $width, $height);
 			}
 		}
-	});
-
-	$effect(() => {
-		console.log('setting context');
-
-		cntxt.ctx.set(context);
 	});
 </script>
 
