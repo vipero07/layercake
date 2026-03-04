@@ -197,7 +197,7 @@ This is what the scatter component looks like:
 	// Grab some helpful functions
 	const { data, x, xScale, y, yScale } = getContext('LayerCake');
 
-  let {fill = '#000', r = 5} = $props();
+	let { fill = '#000', r = 5 } = $props();
 </script>
 
 <g>
@@ -225,7 +225,7 @@ A few notes on this component:
 	const { data, xGet, yGet } = getContext('LayerCake');
 
 	// Customizable defaults
-	 let {fill = '#000', r = 5} = $props();
+	let { fill = '#000', r = 5 } = $props();
 </script>
 
 <g>

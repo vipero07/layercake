@@ -81,12 +81,12 @@ For Html, Svg and ScaledSvg components, whether or not the CSS `overflow` proper
 
 ```svelte
 <LayerCake ...>
-  <Html>
-    <AxisX/>
-  </Html>
+	<Html>
+		<AxisX />
+	</Html>
 	<Svg overflow="hidden">
-    <LineThatOverflows/>
-  </Svg>
+		<LineThatOverflows />
+	</Svg>
 </LayerCake>
 ```
 

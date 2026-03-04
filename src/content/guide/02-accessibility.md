@@ -63,7 +63,7 @@ If you want to set more custom HTML or SVG, you can use the named `title` snippe
 ```svelte
 <LayerCake>
 	<Svg>
-    {#snippet title()}<text slot="title">A chart title of some kind in custom HTML.</text>{/snippet}
+		{#snippet title()}<text slot="title">A chart title of some kind in custom HTML.</text>{/snippet}
 
 		<!-- Components go here -->
 	</Svg>
@@ -75,10 +75,10 @@ And becomes...
 ```html
 <div class="layercake-container">
 	<div class="layercake-layout-svg">
-    <svg>
-      <text>A chart title of some kind in custom HTML.</text>
-      <!-- Components go here -->
-    </svg>
+		<svg>
+			<text>A chart title of some kind in custom HTML.</text>
+			<!-- Components go here -->
+		</svg>
 	</div>
 </div>
 ```

@@ -123,8 +123,9 @@
 				href="/components/Scatter.svg.svelte"
 				target="_blank">Scatter</a
 			>
-			components support both linear and ordinal scales so you can use them in configurations like a
-			regular <a href="/example/Scatter" target="_blank">Scatter plot</a> but also charts like the
+			components support both linear and ordinal scales so you can use them in configurations like a regular
+			<a href="/example/Scatter" target="_blank">Scatter plot</a>
+			but also charts like the
 			<a href="/example/Timeplot" target="_blank">Time of Day</a> plot where the y-scale is made up of
 			groups.
 		</p>
